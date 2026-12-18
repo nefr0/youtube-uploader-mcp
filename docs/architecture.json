@@ -1,0 +1,36 @@
+{
+  "title": "youtube-uploader-mcp",
+  "subtitle": "MCP tools call the YouTube Data API through the core service layer",
+  "note": "Architecture unchanged",
+  "items": [
+    {
+      "id": "agent",
+      "label": "MCP client",
+      "tech": "stdio JSON-RPC",
+      "icon": "bot",
+      "color": "indigo"
+    },
+    {
+      "group": "youtube-uploader-mcp",
+      "border": "solid",
+      "color": "blue",
+      "icon": "server",
+      "items": [
+        {"id": "tools", "label": "yum/tool", "tech": "Go, mcp-go", "desc": "upload_video, update_video, list_videos", "icon": "wrench", "color": "blue"},
+        {"id": "core", "label": "core", "tech": "Go", "desc": "Video, status builders, OAuth tokens", "icon": "boxes", "color": "cyan"}
+      ]
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube Data API v3",
+      "tech": "videos.insert, videos.update",
+      "icon": "video",
+      "color": "orange"
+    }
+  ],
+  "edges": [
+    {"from": "agent", "to": "tools", "label": "tools/call"},
+    {"from": "tools", "to": "core"},
+    {"from": "core", "to": "youtube", "label": "HTTPS"}
+  ]
+}

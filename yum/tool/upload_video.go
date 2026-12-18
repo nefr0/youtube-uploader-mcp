@@ -65,6 +65,9 @@ func (t *UploadVideoTool) Define(context.Context) mcp.Tool {
 		mcp.WithBoolean("made_for_kids",
 			mcp.Description("Whether the video is made exclusively for kids. Default is false"),
 		),
+		mcp.WithBoolean("contains_synthetic_media",
+			mcp.Description("Optional. Disclose altered or synthetic (AI-generated) realistic content (sets status.containsSyntheticMedia). Omit to send nothing."),
+		),
 	)
 }
 
@@ -92,6 +95,10 @@ func (t *UploadVideoTool) Handle(
 	}
 	madeForKids := request.GetBool("made_for_kids", false)
 	videoLanguage := request.GetString("video_language", "")
+	containsSynthetic, err := boolArg(request, "contains_synthetic_media")
+	if err != nil {
+		return mcp.NewToolResultError(err.Error()), nil
+	}
 
 	info, err := os.Stat(filePath)
 	if err != nil {
@@ -146,6 +153,8 @@ func (t *UploadVideoTool) Handle(
 		PrivacyStatus: status,
 		MadeForKids:   madeForKids,
 		PublishAt:     request.GetString("publish_at", ""),
+
+		ContainsSyntheticMedia: containsSynthetic,
 	}
 
 	token := channel.Token

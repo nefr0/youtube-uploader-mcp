@@ -25,6 +25,9 @@ type Video struct {
 	PrivacyStatus string   `json:"privacy_status"`
 	MadeForKids   bool     `json:"made_for_kids"`
 	PublishAt     string   `json:"publish_at,omitempty"`
+	// ContainsSyntheticMedia nil leaves the request untouched; non-nil is sent
+	// explicitly, including false.
+	ContainsSyntheticMedia *bool `json:"contains_synthetic_media,omitempty"`
 }
 
 type VideoSummary struct {
@@ -87,6 +90,11 @@ func (v *Video) toUpload() (*youtube.Video, error) {
 		},
 	}
 
+	if v.ContainsSyntheticMedia != nil {
+		upload.Status.ContainsSyntheticMedia = *v.ContainsSyntheticMedia
+		upload.Status.ForceSendFields = append(upload.Status.ForceSendFields, "ContainsSyntheticMedia")
+	}
+
 	return upload, nil
 }
 
@@ -147,8 +155,9 @@ func (c *Core) GetVideo(ctx context.Context, videoID string, token *oauth2.Token
 // StatusUpdateOptions describes the mutable status fields a caller wants to
 // change. A nil pointer means "leave this field exactly as it currently is".
 type StatusUpdateOptions struct {
-	PublishAt   *string
-	MadeForKids *bool
+	PublishAt              *string
+	MadeForKids            *bool
+	ContainsSyntheticMedia *bool
 }
 
 // BuildStatusUpdate builds the full status object to send to videos.update,
@@ -166,6 +175,7 @@ func BuildStatusUpdate(current *youtube.VideoStatus, opts StatusUpdateOptions) (
 	privacyStatus := current.PrivacyStatus
 	publishAt := current.PublishAt
 	selfDeclaredMadeForKids := current.SelfDeclaredMadeForKids
+	containsSyntheticMedia := current.ContainsSyntheticMedia
 
 	if opts.PublishAt != nil {
 		if current.PrivacyStatus == "public" {
@@ -177,6 +187,9 @@ func BuildStatusUpdate(current *youtube.VideoStatus, opts StatusUpdateOptions) (
 	if opts.MadeForKids != nil {
 		selfDeclaredMadeForKids = *opts.MadeForKids
 	}
+	if opts.ContainsSyntheticMedia != nil {
+		containsSyntheticMedia = *opts.ContainsSyntheticMedia
+	}
 
 	return &youtube.VideoStatus{
 		PrivacyStatus:           privacyStatus,
@@ -185,7 +198,7 @@ func BuildStatusUpdate(current *youtube.VideoStatus, opts StatusUpdateOptions) (
 		Embeddable:              current.Embeddable,
 		PublicStatsViewable:     current.PublicStatsViewable,
 		SelfDeclaredMadeForKids: selfDeclaredMadeForKids,
-		ContainsSyntheticMedia:  current.ContainsSyntheticMedia,
+		ContainsSyntheticMedia:  containsSyntheticMedia,
 		ForceSendFields: []string{
 			"Embeddable",
 			"PublicStatsViewable",
