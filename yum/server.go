@@ -51,6 +51,7 @@ func Build(ctx context.Context, clientSecretFile string, workingDir string) (*se
 		&tool.RefreshTokenTool{Core: c},
 		&tool.UploadVideoTool{Core: c, Tracker: tr},
 		&tool.UpdateVideoTool{Core: c},
+		&tool.CreatePlaylistTool{Core: c},
 		&tool.ListVideosTool{Core: c},
 		&tool.CheckJobStatusTool{Tracker: tr},
 	}

@@ -1,0 +1,14 @@
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "kind": "youtube#playlist",
+  "id": "playlist_id_new_1",
+  "snippet": {
+    "title": "mock-playlist-title",
+    "description": "mock-playlist-description"
+  },
+  "status": {
+    "privacyStatus": "unlisted"
+  }
+}
