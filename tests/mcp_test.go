@@ -28,11 +28,11 @@ func (s *YumSuite) TestListTools() {
 	s.IsType(mcp.ListToolsResult{}, resp.Result)
 	result := resp.Result.(mcp.ListToolsResult)
 
-	s.Len(result.Tools, 8)
+	s.Len(result.Tools, 9)
 	toolsName := []string{}
 	for _, tool := range result.Tools {
 		toolsName = append(toolsName, tool.Name)
 	}
 
-	s.Equal([]string{"accesstoken", "authenticate", "channels", "check_job_status", "list_videos", "refreshtoken", "update_video", "upload_video"}, toolsName)
+	s.Equal([]string{"accesstoken", "authenticate", "channels", "check_job_status", "create_playlist", "list_videos", "refreshtoken", "update_video", "upload_video"}, toolsName)
 }

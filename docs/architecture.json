@@ -1,7 +1,6 @@
 {
   "title": "youtube-uploader-mcp",
   "subtitle": "MCP tools call the YouTube Data API through the core service layer",
-  "note": "Architecture unchanged",
   "items": [
     {
       "id": "agent",
@@ -17,20 +16,23 @@
       "icon": "server",
       "items": [
         {"id": "tools", "label": "yum/tool", "tech": "Go, mcp-go", "desc": "upload_video, update_video, list_videos", "icon": "wrench", "color": "blue"},
-        {"id": "core", "label": "core", "tech": "Go", "desc": "Video, status builders, OAuth tokens", "icon": "boxes", "color": "cyan"}
+        {"id": "playlist", "label": "create_playlist", "tech": "MCP tool", "desc": "Creates a playlist, returns playlist_id", "icon": "list-plus", "status": "added"},
+        {"id": "core", "label": "core", "tech": "Go", "desc": "Video, playlist, status builders, OAuth tokens", "icon": "boxes", "color": "cyan"}
       ]
     },
     {
       "id": "youtube",
       "label": "YouTube Data API v3",
-      "tech": "videos.insert, videos.update",
+      "tech": "videos.insert, videos.update, playlists.insert",
       "icon": "video",
       "color": "orange"
     }
   ],
   "edges": [
     {"from": "agent", "to": "tools", "label": "tools/call"},
+    {"from": "agent", "to": "playlist", "label": "tools/call", "status": "added"},
     {"from": "tools", "to": "core"},
+    {"from": "playlist", "to": "core", "status": "added"},
     {"from": "core", "to": "youtube", "label": "HTTPS"}
   ]
 }
